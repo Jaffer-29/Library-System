@@ -28,3 +28,10 @@ bin/
 
 ### Mac OS ###
 .DS_Store
+
+### Compiled files ###
+*.class
+
+### IDE project files ###
+.idea/
+*.iml
