@@ -2,281 +2,203 @@ import java.util.Scanner;
 
 public class LibrarySystem {
 
-    public static void main(String[] args) {
+    private static final Scanner in = new Scanner(System.in);
+    private static final library myLibrary = new library("COMSATS Library", "Abbottabad");
 
-        Scanner in = new Scanner(System.in);
+    public static void main(String[] args) throws Exception {
+        myLibrary.addStaff(new Librarian("Sara", "L001"));     // every library starts with one librarian
+        System.out.println("\nWelcome to " + myLibrary.getName());
 
-        System.out.println("\n\t\"Welcome to COMSATS Library, Abbottabad Campus\"");
-        library myLibrary = new library("COMSATS Library", "Abbottabad");
+        while (true) {
+            System.out.println("\n===== Main Menu =====");
+            System.out.println("1. Staff");
+            System.out.println("2. Books");
+            System.out.println("3. Members");
+            System.out.println("4. Exit");
 
-        boolean run = true;
-        while (run) {
-            System.out.println("\n\t\"System Frame Work\"");
-            System.out.println("1: Manage Administration");
-            System.out.println("2: Book Management");
-            System.out.println("3: Members Management");
-            System.out.println("4: Exit");
-
-            System.out.print("Enter Your Choice : ");
-            int choice = in.nextInt();
-            System.out.println();
-
-            switch (choice) {
-                case 1:
-                    adminMenu(myLibrary, in);
-                    break;
-                case 2:
-                    bookMenu(myLibrary, in);
-                    break;
-                case 3:
-                    memberMenu(myLibrary, in);
-                    break;
+            switch (readNumber("Enter choice: ")) {
+                case 1: staffMenu(); break;
+                case 2: bookMenu(); break;
+                case 3: memberMenu(); break;
                 case 4:
-                    run = false;
-                    System.out.println("Exiting System...");
-                    break;
-                default:
-                    System.out.println("Invalid Choice! Try Again.");
-            }
-        }
-
-        in.close();
-    }
-
-    public static void adminMenu(library myLibrary, Scanner in) {
-        boolean back = true;
-        Librarian lib ;
-        assistant asst;
-
-        while (back) {
-            System.out.println("\n\tAdministration Menu ");
-            System.out.println("1. Add Staff");
-            System.out.println("2. View Staff Info");
-            System.out.println("3. Go Back");
-            System.out.print("Enter choice: ");
-            int c = in.nextInt();
-            in.nextLine();
-
-            switch (c) {
-                case 1:
-                    System.out.println("A: Add Librarian");
-                    System.out.println("B: Add Assistant");
-                    System.out.print("Enter your Choice : ");
-                    String choice = in.nextLine();
-
-                    if(choice.equalsIgnoreCase("A")){
-                        System.out.print("Enter Staff Name: ");
-                        String name = in.nextLine();
-                        System.out.print("Allot ID: ");
-                        String sID = in.nextLine();
-                        lib = new Librarian(name, sID);
-                        myLibrary.addStaff(lib);
-                    } else if (choice.equalsIgnoreCase("B")) {
-                        System.out.print("Enter Staff Name: ");
-                        String name = in.nextLine();
-                        System.out.print("Allot ID: ");
-                        String sID = in.nextLine();
-                        asst = new assistant(name, sID);
-                        myLibrary.addStaff(asst);
-                    } else {
-                        System.out.println("Invalid Choice");
-                        break;
-                    }
-
-                    System.out.println("Staff Added Successfully!");
-                    break;
-                case 2:
-                    if (myLibrary.getStaffCount() == 0) {
-                        System.out.println("No staff added yet!");
-                    } else {
-                        for (Staff s : myLibrary.getStaffList()) {
-                            System.out.println("\n\tDisplaying Staff Info");
-                            if (s instanceof Librarian) {
-                                ((Librarian) s).librarianInfo();
-                            } else if (s instanceof assistant) {
-                                ((assistant) s).assistantInfo();
-                            }
-                        }
-                    }
-                    break;
-                case 3:
-                    back = false;
-                    break;
-                default:
-                    System.out.println("Invalid choice!");
+                    System.out.println("Goodbye!");
+                    return;
+                default: System.out.println("Please choose 1 to 4.");
             }
         }
     }
-    public static void bookMenu(library myLibrary, Scanner in) {
-        boolean back = true;
-        while (back) {
-            System.out.println("\n\tBook Management Menu");
+
+    // ---------- Menus ----------
+
+    private static void staffMenu() {
+        while (true) {
+            System.out.println("\n----- Staff -----");
+            System.out.println("1. Add Librarian");
+            System.out.println("2. Add Assistant");
+            System.out.println("3. View Staff");
+            System.out.println("4. Go Back");
+
+            switch (readNumber("Enter choice: ")) {
+                case 1: addStaff(new Librarian(readText("Name: "), readText("Staff ID: "))); break;
+                case 2: addStaff(new assistant(readText("Name: "), readText("Staff ID: "))); break;
+                case 3: myLibrary.displayStaff(); break;
+                case 4: return;
+                default: System.out.println("Please choose 1 to 4.");
+            }
+        }
+    }
+
+    private static void bookMenu() {
+        while (true) {
+            System.out.println("\n----- Books -----");
             System.out.println("1. Add Book");
             System.out.println("2. Remove Book");
             System.out.println("3. View All Books");
-            System.out.println("4. Borrow a Book");
-            System.out.println("5. Return a Book");
-            System.out.println("6. View Borrowed Books");
-            System.out.println("7. Go Back");
-            System.out.print("Enter choice: ");
-            int c = in.nextInt();
-            in.nextLine(); // consume newline
+            System.out.println("4. Search Books");
+            System.out.println("5. Borrow a Book");
+            System.out.println("6. Return a Book");
+            System.out.println("7. View Borrowed Books");
+            System.out.println("8. Go Back");
 
-            switch (c) {
-                case 1:
-                    System.out.print("Enter Book Title: ");
-                    String title = in.nextLine();
-                    System.out.print("Enter Author Name: ");
-                    String author = in.nextLine();
-                    System.out.print("Enter ISBN: ");
-                    String isbn = in.nextLine();
-                    Book newBook = new Book(title, author, isbn);
-                    Librarian lib = new Librarian("Sara", "L001"); // or from admin list
-                    lib.addBook(myLibrary, newBook);
-                    break;
-
-                case 2:
-                    System.out.print("Enter Book Title to Remove: ");
-                    String removeTitle = in.nextLine();
-                    Book removeBook = findBookByTitle(myLibrary, removeTitle);
-                    if (removeBook != null) {
-                        Librarian librarian = new Librarian("Sara", "L001");
-                        librarian.removeBook(myLibrary, removeBook);
-                    } else {
-                        System.out.println("Book not found!");
-                    }
-                    break;
-
-                case 3:
-                    myLibrary.displayBooks();
-                    break;
-
-                case 4:
-                    System.out.print("Enter Member ID: ");
-                    String memberID = in.nextLine();
-                    Member borrower = null;
-                    for (Member m : myLibrary.getMemberList()) {
-                        if (m.iD.equalsIgnoreCase(memberID)) {
-                            borrower = m;
-                            break;
-                        }
-                    }
-                    if (borrower == null) {
-                        System.out.println("Member not found!");
-                        break;
-                    }
-
-                    System.out.print("Enter Book Title to Borrow: ");
-                    String borrowTitle = in.nextLine();
-                    Book bookToBorrow = findBookByTitle(myLibrary, borrowTitle);
-                    if (bookToBorrow == null) {
-                        System.out.println("Book not found!");
-                        break;
-                    }
-
-                    try {
-                        borrower.borrowBook(bookToBorrow);
-                    } catch (Exception e) {
-                        System.out.println("Error: " + e.getMessage());
-                    }
-                    break;
-
-                case 5:
-                    System.out.print("Enter Member ID: ");
-                    String returnID = in.nextLine();
-                    Member returningMember = null;
-                    for (Member m : myLibrary.getMemberList()) {
-                        if (m.iD.equalsIgnoreCase(returnID)) {
-                            returningMember = m;
-                            break;
-                        }
-                    }
-                    if (returningMember == null) {
-                        System.out.println("Member not found!");
-                        break;
-                    }
-
-                    System.out.print("Enter Book Title to Return: ");
-                    String returnTitle = in.nextLine();
-                    Book bookToReturn = findBookByTitle(myLibrary, returnTitle);
-                    if (bookToReturn == null) {
-                        System.out.println("Book not found!");
-                        break;
-                    }
-
-                    try {
-                        returningMember.returnBook(bookToReturn);
-                    } catch (Exception e) {
-                        System.out.println("Error: " + e.getMessage());
-                    }
-                    break;
-
-                case 6:
-                    myLibrary.displayBorrowedBooks();
-                    break;
-
-                case 7:
-                    back = false;
-                    break;
-
-                default:
-                    System.out.println("Invalid choice!");
+            switch (readNumber("Enter choice: ")) {
+                case 1: addBook(); break;
+                case 2: removeBook(); break;
+                case 3: myLibrary.displayBooks(); break;
+                case 4: myLibrary.searchBooks(readText("Title or author: ")); break;
+                case 5: borrowBook(); break;
+                case 6: returnBook(); break;
+                case 7: myLibrary.displayBorrowedBooks(); break;
+                case 8: return;
+                default: System.out.println("Please choose 1 to 8.");
             }
         }
     }
 
-    public static void memberMenu(library myLibrary, Scanner in) {
-        boolean back = true;
-        while (back) {
-            System.out.println("\n\tMember Management Menu");
-            System.out.println("1. Add Member");
-            System.out.println("2. View Members");
-            System.out.println("3. Go Back");
-            System.out.print("Enter choice: ");
-            int c = in.nextInt();
-            in.nextLine(); // consume newline
+    private static void memberMenu() {
+        while (true) {
+            System.out.println("\n----- Members -----");
+            System.out.println("1. Add Student (5 books)");
+            System.out.println("2. Add Faculty (10 books)");
+            System.out.println("3. Add External Member (3 books)");
+            System.out.println("4. View Members");
+            System.out.println("5. Go Back");
 
-            switch (c) {
-                case 1:
-                    System.out.print("Enter Member Name: ");
-                    String name = in.nextLine();
-                    System.out.println("Select Member Type: \n1.Student \n2.Faculty \n3.External Member");
-                    int type = in.nextInt();
-                    Member m = null;
-                    switch (type) {
-                        case 1:
-                            m = new Student(name, "S" + (myLibrary.getMembersCount() + 1));
-                            break;
-                        case 2:
-                            m = new Faculty(name, "F" + (myLibrary.getMembersCount() + 1));
-                            break;
-                        case 3:
-                            m = new externalMember(name, "E" + (myLibrary.getMembersCount() + 1));
-                            break;
-                        default:
-                            System.out.println("Invalid type!");
-                            continue;
-                    }
-                    myLibrary.regNewMem(m);
-                    break;
-                case 2:
-                    myLibrary.displayMember();
-                    break;
-                case 3:
-                    back = false;
-                    break;
-                default:
-                    System.out.println("Invalid choice!");
+            int number = myLibrary.getMembersCount() + 1;
+            switch (readNumber("Enter choice: ")) {
+                case 1: addMember(new Student(readText("Name: "), "S" + number)); break;
+                case 2: addMember(new Faculty(readText("Name: "), "F" + number)); break;
+                case 3: addMember(new externalMember(readText("Name: "), "E" + number)); break;
+                case 4: myLibrary.displayMembers(); break;
+                case 5: return;
+                default: System.out.println("Please choose 1 to 5.");
             }
         }
     }
 
-    public static Book findBookByTitle(library myLibrary, String title) {
-        for (Book b : myLibrary.books) {
-            if (b.getTitle().equalsIgnoreCase(title)) {
-                return b;
+    // ---------- Actions ----------
+
+    private static void addStaff(Staff s) {
+        try {
+            myLibrary.addStaff(s);
+            System.out.println(s.getName() + " joined the staff.");
+        } catch (Exception e) {
+            System.out.println("Error: " + e.getMessage());
+        }
+    }
+
+    private static void addMember(Member m) {
+        myLibrary.addMember(m);
+        System.out.println(m.getName() + " joined the library. Member ID: " + m.getID());
+    }
+
+    private static void addBook() {
+        Book book = new Book(readText("Title: "), readText("Author: "), readText("ISBN: "));
+        try {
+            myLibrary.getLibrarian().addBook(myLibrary, book);
+        } catch (Exception e) {
+            System.out.println("Error: " + e.getMessage());
+        }
+    }
+
+    private static void removeBook() {
+        Book book = askForBook();
+        if (book == null) {
+            return;
+        }
+        try {
+            myLibrary.getLibrarian().removeBook(myLibrary, book);
+        } catch (Exception e) {
+            System.out.println("Error: " + e.getMessage());
+        }
+    }
+
+    private static void borrowBook() {
+        Member member = askForMember();
+        Book book = member == null ? null : askForBook();
+        if (book == null) {
+            return;
+        }
+        myLibrary.getStaffAtDesk().assistMember(member);
+        try {
+            member.borrowBook(book);
+            System.out.println(member.getName() + " borrowed \"" + book.getTitle() + "\".");
+        } catch (Exception e) {
+            System.out.println("Error: " + e.getMessage());
+        }
+    }
+
+    private static void returnBook() {
+        Member member = askForMember();
+        Book book = member == null ? null : askForBook();
+        if (book == null) {
+            return;
+        }
+        try {
+            member.returnBook(book);
+            System.out.println(member.getName() + " returned \"" + book.getTitle() + "\".");
+        } catch (Exception e) {
+            System.out.println("Error: " + e.getMessage());
+        }
+    }
+
+    // ---------- Input ----------
+
+    private static Member askForMember() {
+        Member member = myLibrary.findMember(readText("Member ID: "));
+        if (member == null) {
+            System.out.println("Member not found.");
+        }
+        return member;
+    }
+
+    private static Book askForBook() {
+        Book book = myLibrary.findBook(readText("Book title or ISBN: "));
+        if (book == null) {
+            System.out.println("Book not found.");
+        }
+        return book;
+    }
+
+    // Keeps asking until something is typed.
+    private static String readText(String question) {
+        while (true) {
+            System.out.print(question);
+            String text = in.nextLine().trim();
+            if (!text.isEmpty()) {
+                return text;
+            }
+            System.out.println("This can't be empty.");
+        }
+    }
+
+    // Keeps asking until a number is typed, so letters no longer crash the program.
+    private static int readNumber(String question) {
+        while (true) {
+            try {
+                return Integer.parseInt(readText(question));
+            } catch (NumberFormatException e) {
+                System.out.println("Please type a number.");
             }
         }
-        return null;
     }
 }

@@ -1,20 +1,16 @@
-public class assistant extends Staff{
+public class assistant extends Staff {
 
-    assistant(String name,String id){
-        super(name,id,"Assistant");
+    assistant(String name, String id) {
+        super(name, id, "Assistant");
     }
 
+    @Override
     public void assistMember(Member member) {
-        System.out.println("Assistant ("+getName()+") helping: " + member.getName());
+        System.out.println("Assistant " + name + " is helping " + member.getName() + ".");
     }
 
-    public void assistantInfo(){
-        System.out.printf("%11s : %-5s\n","Name",name);
-        System.out.printf("%11s : %-5s\n","Staff ID",staffID);
-        System.out.printf("%11s : %-5s\n","Staff Role",role);
-        System.out.printf("%11s : %-5s\n","Shift Time","9am to 5pm");
-        System.out.println("________________________________________");
-
+    @Override
+    public String shiftTime() {
+        return "9am to 5pm";
     }
-
 }

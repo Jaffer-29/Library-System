@@ -1,120 +1,151 @@
 import java.util.ArrayList;
 
 public class library {
-
-    private String name;
+    private final String name;
     private final String location;
-    protected ArrayList<Book> books = new ArrayList<>();
-    private ArrayList<Member> member = new ArrayList<>();
-    private ArrayList<Staff> staff = new ArrayList<>();
+    private final ArrayList<Book> books = new ArrayList<>();
+    private final ArrayList<Member> members = new ArrayList<>();
+    private final ArrayList<Staff> staff = new ArrayList<>();
 
-
-    library(String name,  String location){
+    library(String name, String location) {
         this.name = name;
         this.location = location;
     }
 
-    public void addBook(Book b){
+    public String getName() {
+        return name + ", " + location;
+    }
+
+    // ---------- Books ----------
+
+    public void addBook(Book b) throws Exception {
+        for (Book other : books) {
+            if (other.getIsbn().equalsIgnoreCase(b.getIsbn())) {
+                throw new Exception("ISBN " + b.getIsbn() + " is already used by \"" + other.getTitle() + "\".");
+            }
+        }
         books.add(b);
-        b.bookInfo();
-        System.out.println("\n\"Location to Search : "+name+" "+ location+"\"");
-
     }
 
-    public void removeBook(Book b){
+    public void removeBook(Book b) throws Exception {
+        if (b.isBorrowed()) {
+            throw new Exception("\"" + b.getTitle() + "\" is with " + b.getBorrower().getName()
+                    + ". It must be returned first.");
+        }
         books.remove(b);
-        System.out.println("Book has been Removed From the System with following info:");
-        b.bookInfo();
-        System.out.println("Space is Free now at : "+location);
     }
 
-    public void regNewMem(Member m){
-        member.add(m);
-        System.out.println("New Member Welcomed in Library");
-        System.out.println("\t\""+m.getName()+" is Our New Respected Member\"");
-
-    }
-
-    public void addStaff(Staff s){
-        staff.add(s);
-        System.out.println("Staff Member is Added in Faculty");
-    }
-
-    public void displayBooks(){
-        System.out.println("\n\tBooks Collection");
-        if(books.isEmpty()){
-            System.out.println("No Book Available in the System right now");
-        }else {
-            System.out.println("Books in System : "+books.size());
-            for (Book b : books) {
-                System.out.println("- Title: " + b);
-            }
-        }
-    }
-
-    public void displayMember(){
-        System.out.println("\n\t\t\"Member Details\"");
-        if(member.isEmpty()){
-            System.out.println("No Member is Registered Yet");
-            System.out.println("Total No. of Members : "+member.size());
-        }else{
-            System.out.println("Total No. of Members : "+member.size());
-            for(Member m : member){
-                System.out.println("- " + m.getName() + " "+m.role());
-                System.out.println(" Member ID: "+m.iD);
-            }
-        }
-    }
-
-    public boolean searchBook(String search) {
+    // Finds one book by its ISBN or its full title. Returns null if there is none.
+    public Book findBook(String text) {
         for (Book b : books) {
-            if (b.getTitle().equalsIgnoreCase(search)) {
-                System.out.println("Book has been Found in System");
-                System.out.printf("%11s : %-5s\n", "Book Title", b.getTitle());
-                System.out.println("\"Location to Search : " + location + "\"");
-                return true;
+            if (b.getIsbn().equalsIgnoreCase(text)) {
+                return b;
             }
         }
-
-        System.out.println("No Such Book Exist in System");
-        return false;
+        for (Book b : books) {
+            if (b.getTitle().equalsIgnoreCase(text)) {
+                return b;
+            }
+        }
+        return null;
     }
 
-    public int availableBooksCount() {
-        int count = 0;
+    public void displayBooks() {
+        int available = 0;
         for (Book b : books) {
-            if (!b.isBorrowed()) count++;
+            if (!b.isBorrowed()) {
+                available++;
+            }
         }
-        return count;
+        System.out.println("Books: " + books.size() + ", available: " + available);
+        for (Book b : books) {
+            b.bookInfo();
+        }
+    }
+
+    // Shows every book with the text anywhere in its title or author.
+    public void searchBooks(String text) {
+        String wanted = text.toLowerCase();
+        boolean found = false;
+        for (Book b : books) {
+            if (b.getTitle().toLowerCase().contains(wanted) || b.getAuthor().toLowerCase().contains(wanted)) {
+                b.bookInfo();
+                found = true;
+            }
+        }
+        if (!found) {
+            System.out.println("No book found for \"" + text + "\".");
+        }
     }
 
     public void displayBorrowedBooks() {
         boolean anyBorrowed = false;
-        System.out.println("\n\tBorrowed Books:");
         for (Book b : books) {
             if (b.isBorrowed()) {
-                System.out.println("- Title:  " + b.getTitle() + " by " + b.getBorrower().getName());
+                System.out.println("- " + b.getTitle() + ", borrowed by " + b.getBorrower().getName());
                 anyBorrowed = true;
             }
         }
         if (!anyBorrowed) {
-            System.out.println("No books are currently borrowed.");
+            System.out.println("No books are borrowed right now.");
         }
     }
+
+    // ---------- Members ----------
+
+    public void addMember(Member m) {
+        members.add(m);
+    }
+
     public int getMembersCount() {
-        return member.size();
-    }
-    public ArrayList<Staff> getStaffList() {
-        return staff;
+        return members.size();
     }
 
-    public int getStaffCount() {
-        return staff.size();
+    public Member findMember(String id) {
+        for (Member m : members) {
+            if (m.getID().equalsIgnoreCase(id)) {
+                return m;
+            }
+        }
+        return null;
     }
 
-
-    public ArrayList<Member> getMemberList() {
-        return member;
+    public void displayMembers() {
+        System.out.println("Members: " + members.size());
+        for (Member m : members) {
+            m.showInfo();
+        }
     }
 
+    // ---------- Staff ----------
+
+    public void addStaff(Staff s) throws Exception {
+        for (Staff other : staff) {
+            if (other.getStaffID().equalsIgnoreCase(s.getStaffID())) {
+                throw new Exception("ID " + s.getStaffID() + " is already used by " + other.getName() + ".");
+            }
+        }
+        staff.add(s);
+    }
+
+    public void displayStaff() {
+        System.out.println("Staff: " + staff.size());
+        for (Staff s : staff) {
+            s.showInfo();
+        }
+    }
+
+    // The staff member who joined last helps at the desk.
+    public Staff getStaffAtDesk() {
+        return staff.get(staff.size() - 1);
+    }
+
+    public Librarian getLibrarian() {
+        for (Staff s : staff) {
+            if (s instanceof Librarian) {
+                return (Librarian) s;
+            }
+        }
+        return null;
+    }
 }

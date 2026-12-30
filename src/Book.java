@@ -1,63 +1,61 @@
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 
 public class Book {
+    private static final DateTimeFormatter TIME = DateTimeFormatter.ofPattern("dd MMM yyyy, HH:mm");
+
     private final String title;
     private final String author;
     private final String isbn;
-    private boolean isBorrowed;
-    private Member borrower;
+    private Member borrower;            // null when the book is available
     private String lastTransaction;
 
-    Book(String title, String author, String isbn){
+    Book(String title, String author, String isbn) {
         this.title = title;
         this.author = author;
         this.isbn = isbn;
-        this.isBorrowed = false;
-        this.borrower = null;
-        this.lastTransaction = "No transactions yet.";
+        this.lastTransaction = "Not borrowed yet";
     }
 
-    String getTitle(){
-
+    public String getTitle() {
         return title;
     }
-    public void bookInfo(){
-        System.out.printf("%11s : %-5s\n", "Book Title", title);
-        System.out.printf("%11s : %-5s\n","Author Name", author);
-        System.out.printf("%11s : %-5s\n","ISBN",isbn);
+
+    public String getAuthor() {
+        return author;
     }
 
-    public boolean isBorrowed() {
-        return isBorrowed;
-    }
-
-    public void borrowBook(Member borrower) throws Exception {
-        if (isBorrowed) {
-            throw new Exception("Book is already borrowed!");
-        }
-        this.isBorrowed = true;
-        this.borrower = borrower;
-        this.lastTransaction = "Borrowed by: " + borrower.getName() + " at " + LocalDateTime.now();
-    }
-
-    public void returnBook(Member borrower) throws Exception {
-        if (!isBorrowed) {
-            throw new Exception("Book is not borrowed!");
-        }
-        if (this.borrower != borrower) {
-            throw new Exception("This member didn’t borrow this book!");
-        }
-        isBorrowed = false;
-        this.borrower = null;
-        lastTransaction = "Returned at " + LocalDateTime.now();
-    }
-
-    @Override
-    public String toString() {
-        return title + " | ISBN: " + isbn + " | Status : " + (isBorrowed ? "Borrowed" : "Available");
+    public String getIsbn() {
+        return isbn;
     }
 
     public Member getBorrower() {
         return borrower;
+    }
+
+    public boolean isBorrowed() {
+        return borrower != null;
+    }
+
+    public void borrowBook(Member member) throws Exception {
+        if (isBorrowed()) {
+            throw new Exception("\"" + title + "\" is already borrowed by " + borrower.getName() + ".");
+        }
+        borrower = member;
+        lastTransaction = "Borrowed by " + member.getName() + " on " + LocalDateTime.now().format(TIME);
+    }
+
+    public void returnBook(Member member) throws Exception {
+        if (borrower != member) {
+            throw new Exception(member.getName() + " did not borrow \"" + title + "\".");
+        }
+        borrower = null;
+        lastTransaction = "Returned by " + member.getName() + " on " + LocalDateTime.now().format(TIME);
+    }
+
+    public void bookInfo() {
+        System.out.printf("%-10s %-28s %-20s %s%n", isbn, title, author,
+                isBorrowed() ? "Borrowed" : "Available");
+        System.out.println("           " + lastTransaction);
     }
 }

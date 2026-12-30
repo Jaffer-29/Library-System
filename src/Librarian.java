@@ -1,31 +1,27 @@
-public class Librarian extends Staff{
+public class Librarian extends Staff {
 
-    Librarian(String name, String id){
-        super(name,id,"Librarian");
+    Librarian(String name, String id) {
+        super(name, id, "Librarian");
     }
 
+    @Override
     public void assistMember(Member member) {
-        System.out.println("Librarian ("+getName()+") helping " + member.getName());
+        System.out.println("Librarian " + name + " is helping " + member.getName() + ".");
     }
 
-    public void addBook(library l, Book book) {
-        System.out.println("Librarian add a New Book to the System");
+    @Override
+    public String shiftTime() {
+        return "10am to 5pm";
+    }
+
+    // Only a librarian can add or remove books.
+    public void addBook(library l, Book book) throws Exception {
         l.addBook(book);
+        System.out.println("Librarian " + name + " added \"" + book.getTitle() + "\".");
     }
 
-    public void removeBook(library l, Book book) {
-        System.out.println("Librarian remove a Book from the System");
+    public void removeBook(library l, Book book) throws Exception {
         l.removeBook(book);
+        System.out.println("Librarian " + name + " removed \"" + book.getTitle() + "\".");
     }
-
-    public void librarianInfo(){
-        System.out.printf("%11s : %-5s\n","Name",name);
-        System.out.printf("%11s : %-5s\n","Staff ID",staffID);
-        System.out.printf("%11s : %-5s\n","Staff Role",role);
-        System.out.printf("%11s : %-5s\n","Shift Time","10am to 5pm");
-        System.out.println("________________________________________");
-    }
-
-
-
 }
