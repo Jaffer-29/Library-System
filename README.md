@@ -1,151 +1,74 @@
-# Library Management System (Java)
+# Library Management System
 
-A console-based Library Management System developed using Java.
-This project demonstrates core Object-Oriented Programming (OOP) concepts such as inheritance, abstraction, and polymorphism through a practical library simulation.
+![Java 8+](https://img.shields.io/badge/Java-8%2B-E76F00) ![Console app](https://img.shields.io/badge/App-Console-0284C7) ![OOP](https://img.shields.io/badge/Focus-OOP-D97706)
 
----
+A Java console app for running a small library. It is built around inheritance, abstraction and polymorphism.
+
+```text
+===== Main Menu =====
+1. Staff
+2. Books
+3. Members
+4. Exit
+Enter choice: 3
+...
+Ali joined the library. Member ID: S1
+...
+Librarian Sara is helping Ali.
+Ali borrowed "Clean Code".
+```
 
 ## Features
 
-### Book Management
+- **Books:** add, remove, list, and search by title or author
+- **Members:** students, faculty and external members, each with their own limit
+- **Borrow and return** by book title or ISBN
+- **Staff:** librarians and assistants
 
-* Add new books
-* Remove existing books
-* View all available books
-* Search books by title
+| Member | Can borrow |
+|---|---|
+| Student | 5 books |
+| Faculty | 10 books |
+| External member | 3 books |
 
-### Member Management
+**The rules it checks:**
 
-* Register new members
-* Supports multiple member types:
+- A book can only be borrowed by one member at a time.
+- Only the member who borrowed a book can return it.
+- A borrowed book can't be removed from the library.
+- Two books can't share an ISBN.
 
-  * Student
-  * Faculty
-  * External Member
-* View all registered members
+## How OOP is used
 
-### Borrowing System
+| Idea | In this project |
+|---|---|
+| **Abstraction** | `Member` and `Staff` are abstract, so you always create a specific type |
+| **Inheritance** | `Student`, `Faculty` and `externalMember` share the borrowing code in `Member` |
+| **Polymorphism** | `role()` and `assistMember()` give a different result for each type |
+| **Encapsulation** | A `Book` changes its own borrower, and other classes can't do it directly |
+| **Association** | A book knows its borrower, and a member knows their books |
 
-* Borrow books with limit control
-* Return books with validation
-* Track borrowed books
-* Prevent invalid or duplicate transactions
+![Class diagram](docs/UML%20Diagrams/Class%20Diagram.png)
 
-### Staff Management
+## What happens when a book is borrowed
 
-* Add staff members:
+![Borrowing sequence diagram](docs/UML%20Diagrams/Borrowing%20SD.png)
 
-  * Librarian
-  * Assistant
-* Staff can assist members
-* Librarian can manage books
+## Run
 
----
-
-## Technologies Used
-
-* Java
-* Object-Oriented Programming (OOP)
-
-  * Encapsulation
-  * Inheritance
-  * Polymorphism
-  * Abstraction
-* Java Collections (ArrayList)
-* Java Time API (LocalDateTime)
-
----
-
-## Project Structure
-
-```
-Library-Management-System/
-│── LibrarySystem.java     # Main entry point (menu-driven system)
-│── library.java           # Core library operations
-│── Book.java              # Book entity and transaction logic
-│── Member.java            # Abstract member class
-│── Student.java           # Student member type
-│── Faculty.java           # Faculty member type
-│── externalMember.java    # External member type
-│── Staff.java             # Abstract staff class
-│── Librarian.java         # Librarian role (manages books)
-│── assistant.java         # Assistant role (helps members)
-```
-
----
-
-## Getting Started
-
-### Requirements
-
-* Java JDK 8 or higher
-
-### Compile and Run
+You need JDK 8 or newer.
 
 ```bash
-javac *.java
-java LibrarySystem
+git clone https://github.com/Jaffer-29/Library-System.git
+cd Library-System
+javac -encoding UTF-8 src/*.java
+java -cp src LibrarySystem
 ```
 
----
-
-## How It Works
-
-The system is menu-driven and runs in the console.
-
-Main modules include:
-
-* Administration (manage staff)
-* Book Management (add, remove, search books)
-* Member Management (register and manage members)
-
----
-
-## Key Concepts Demonstrated
-
-* Encapsulation: Data handling within classes such as `Book` and `Member`
-* Inheritance:
-
-  * `Student`, `Faculty`, `externalMember` extend `Member`
-  * `Librarian`, `assistant` extend `Staff`
-* Polymorphism: Method overriding (e.g., `role()`, `assistMember()`)
-* Abstraction: Use of abstract classes `Member` and `Staff`
-
----
-
-## Limitations
-
-* Console-based (no graphical interface)
-* Data is not persistent (resets after program ends)
-* No database integration
-
----
-
-## Future Improvements
-
-* Add graphical interface (Java Swing or JavaFX)
-* Integrate database (MySQL or SQLite)
-* Add authentication system
-* Improve search and filtering
-
----
-
-## Project Status
-
-Completed (Academic Project)<br>
-Open for improvements and enhancements
-
----
+Data is kept in memory, so it resets when you exit.
 
 ## Author
 
-Muhammad Jaffer <br>
-Java Project – Library Management System
+**Muhammad Jaffer**, BS Computer Science, COMSATS University Islamabad, Abbottabad Campus
 
----
-
-## License
-
-This project is open-source and available for educational use.
-
----
+Object-Oriented Programming assignment
