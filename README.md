@@ -1,56 +1,62 @@
 # Library Management System
 
+*My Object-Oriented Programming assignment, later improved with search, safer input and clearer rules.*
+
 ![Java 8+](https://img.shields.io/badge/Java-8%2B-E76F00) ![Console app](https://img.shields.io/badge/App-Console-0284C7) ![OOP](https://img.shields.io/badge/Focus-OOP-D97706)
 
-A Java console app for running a small library. It is built around inheritance, abstraction and polymorphism.
-
-```text
-===== Main Menu =====
-1. Staff
-2. Books
-3. Members
-4. Exit
-Enter choice: 3
-...
-Ali joined the library. Member ID: S1
-...
-Librarian Sara is helping Ali.
-Ali borrowed "Clean Code".
-```
+A Java console app that runs a small library. Members borrow and return books, staff help at the desk, and the app makes sure nobody breaks the rules.
 
 ## Features
 
-- **Books:** add, remove, list, and search by title or author
-- **Members:** students, faculty and external members, each with their own limit
-- **Borrow and return** by book title or ISBN
-- **Staff:** librarians and assistants
-
-| Member | Can borrow |
+| Area | What you can do |
 |---|---|
-| Student | 5 books |
-| Faculty | 10 books |
-| External member | 3 books |
+| **Books** | Add, remove, list, and search by title or author |
+| **Members** | Register students, faculty and external members |
+| **Borrowing** | Borrow and return by book title or ISBN |
+| **Staff** | Add librarians and assistants, and see their shifts |
 
-**The rules it checks:**
+## Example
 
-- A book can only be borrowed by one member at a time.
+Ali is a student and Zara is an external member. The app stops the last two actions:
+
+```text
+Member ID: S1
+Book title or ISBN: Clean Code
+Librarian Sara is helping Ali.
+Ali borrowed "Clean Code".
+
+Member ID: E2
+Book title or ISBN: Clean Code
+Librarian Sara is helping Zara.
+Error: "Clean Code" is already borrowed by Ali.
+
+Book title or ISBN: Clean Code
+Error: "Clean Code" is with Ali. It must be returned first.
+```
+
+## Library rules
+
+- A student can borrow **5** books, faculty **10**, and an external member **3**.
+- One book goes to one member at a time.
 - Only the member who borrowed a book can return it.
-- A borrowed book can't be removed from the library.
-- Two books can't share an ISBN.
+- A borrowed book can't be removed.
+- Every book needs its own ISBN.
 
-## How OOP is used
+## OOP in this project
 
-| Idea | In this project |
+| Idea | Where to see it |
 |---|---|
-| **Abstraction** | `Member` and `Staff` are abstract, so you always create a specific type |
-| **Inheritance** | `Student`, `Faculty` and `externalMember` share the borrowing code in `Member` |
-| **Polymorphism** | `role()` and `assistMember()` give a different result for each type |
-| **Encapsulation** | A `Book` changes its own borrower, and other classes can't do it directly |
+| **Abstraction** | [`Member`](src/Member.java) and [`Staff`](src/Staff.java) are abstract, so you always create a specific type |
+| **Inheritance** | `Student`, `Faculty` and `externalMember` share the borrowing code in `Member` and only change the limit and role name |
+| **Polymorphism** | `assistMember()` gives a different result for a librarian and an assistant |
+| **Encapsulation** | Only a [`Book`](src/Book.java) can change its own borrower |
 | **Association** | A book knows its borrower, and a member knows their books |
 
 ![Class diagram](docs/UML%20Diagrams/Class%20Diagram.png)
 
-## What happens when a book is borrowed
+## How borrowing works
+
+The member checks the limit first, then the book checks that it is free. If either check fails, an exception goes back to the menu and nothing changes.
 
 ![Borrowing sequence diagram](docs/UML%20Diagrams/Borrowing%20SD.png)
 
@@ -69,6 +75,4 @@ Data is kept in memory, so it resets when you exit.
 
 ## Author
 
-**Muhammad Jaffer**, BS Computer Science, COMSATS University Islamabad, Abbottabad Campus
-
-Object-Oriented Programming assignment
+**Muhammad Jaffer**
